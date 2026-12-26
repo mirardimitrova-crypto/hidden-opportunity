@@ -149,6 +149,10 @@ placeholder="България / Bulgaria">
 <h3 id="planTitle"></h3>
 <ol id="plan"></ol>
 <button id="downloadBtn"></button>
+  <button type="button" id="pdfBtn">
+📄 Изтегли Premium PDF доклад
+</button>
+
 </div>
 </section>
 
@@ -426,7 +430,89 @@ $("enBtn").addEventListener("click",()=>setLang("en"));
 $("startBtn").addEventListener("click",generate);
 $("downloadBtn").addEventListener("click",downloadReport);
 
-setLang("bg");
+function downloadPDF(){
+
+if($("results").classList.contains("hidden")){
+alert(lang==="bg"
+?"Първо попълни въпросника."
+:"Complete the questionnaire first.");
+return;
+}
+
+const style=document.createElement("style");
+style.id="pdfPrintStyle";
+
+style.textContent=`
+@media print{
+@page{size:A4;margin:18mm}
+
+body{
+background:white!important;
+color:#191936!important;
+font-family:Arial,sans-serif;
+}
+
+body *{
+visibility:hidden!important;
+}
+
+#results,
+#results *{
+visibility:visible!important;
+}
+
+#results{
+display:block!important;
+position:absolute;
+top:0;
+left:0;
+width:100%;
+color:#191936!important;
+}
+
+#ideas,
+#resultTitle,
+#downloadBtn,
+#pdfBtn{
+display:none!important;
+}
+
+#results .card{
+background:white!important;
+color:#191936!important;
+border:0!important;
+padding:0!important;
+box-shadow:none!important;
+}
+
+#results h2,
+#results h3{
+color:#7653c8!important;
+}
+
+#results p,
+#results li{
+color:#191936!important;
+font-size:12pt;
+line-height:1.6;
+}
+
+button{display:none!important}
+}
+`;
+
+document.head.appendChild(style);
+
+window.print();
+
+setTimeout(function(){
+style.remove();
+},3000);
+}
+
+$("pdfBtn").addEventListener("click",downloadPDF);
+
+  setLang("bg");
 </script>
 </body>
 </html>
