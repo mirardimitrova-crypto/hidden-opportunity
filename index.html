@@ -1,594 +1,279 @@
-<!<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hidden Opportunity AI 2.0</title>
-<style>
-*{box-sizing:border-box}
-body{
-margin:0;padding:22px;
-font-family:Arial,sans-serif;
-color:white;
-background:linear-gradient(145deg,#080b20,#28114e);
-min-height:100vh
-}
-main{max-width:650px;margin:auto}
-h1{
-font-size:clamp(35px,8vw,55px);
-background:linear-gradient(90deg,#b58aff,#52dfff);
-background-clip:text;
--webkit-background-clip:text;
-color:transparent
-}
-.card{
-background:#191936;
-padding:22px;
-border:1px solid #534a83;
-border-radius:18px;
-margin:18px 0
-}
-label{display:block;margin-top:17px}
-select,input,button{
-width:100%;padding:14px;
-border-radius:10px;font-size:16px;
-margin-top:9px
-}
-select,input{
-background:#fff;color:#17142c;
-border:0
-}
-button{
-border:0;cursor:pointer;
-font-weight:bold;
-background:linear-gradient(90deg,#a66aff,#52dfff);
-color:#101025
-}
-.lang{display:flex;gap:10px}
-.lang button{width:50%}
-.score{color:#62e7ef;font-size:27px;font-weight:bold}
-small,p{line-height:1.6;color:#d4d0e9}
-.hidden{display:none}
-</style>
-</head>
-<body>
-<main>
-<div class="lang">
-<button onclick="setLang('bg')">🇧🇬 BG</button>
-<button onclick="setLang('en')">🇬🇧 EN</button>
-</div>
-
-<h1>Hidden Opportunity AI</h1>
-<p id="subtitle"></p>
-
-<div class="card">
-<h2 id="heading"></h2>
-
-<label id="skillLabel"></label>
-<select id="skill">
-<option value="writing">Writing / Писане</option>
-<option value="design">Design / Дизайн</option>
-<option value="tech">Technology / Технологии</option>
-<option value="social">Social media / Социални мрежи</option>
-<option value="teaching">Teaching / Преподаване</option>
-</select>
-
-<label id="timeLabel"></label>
-<select id="time">
-<option value="2">1–3 hours / часа</option>
-<option value="6">4–8 hours / часа</option>
-<option value="12">9+ hours / часа</option>
-</select>
-
-<label id="countryLabel"></label>
-<input id="country" maxlength="60">
-
-<label id="goalLabel"></label>
-<select id="goal">
-<option value="100">100 €</option>
-<option value="500">500 €</option>
-<option value="1000">1000 €+</option>
-</select>
-
-<button id="start" onclick="generate()"></button>
-</div>
-
-<section id="results" class="hidden">
-<h2 id="resultTitle"></h2>
-<div id="ideas"></div>
-<div class="card">
-<h2 id="planTitle"></h2>
-<ol id="plan"></ol>
-</div>
-</section>
-
-<small id="disclaimer"></small>
-</main>
-
-<script>
-let lang="bg";
-
-const text={
-bg:{
-subtitle:"Открий възможности за доходи, скрити в твоите умения.",
-heading:"Открий своята възможност",
-skill:"Най-силното ти умение",
-time:"Свободно време на седмица",
-country:"В коя държава живееш?",
-goal:"Желан допълнителен месечен доход",
-start:"✨ Открий възможностите",
-results:"Твоите 3 възможности",
-plan:"Твоят 7-дневен план",
-error:"Моля, въведи държава.",
-fit:"Съвместимост",
-note:"Оценките са ориентировъчни, не вероятност за успех. Това е прототип с предварително зададена логика, а не истински AI. Няма гарантирани доходи.",
-days:[
-"Избери една възможност.",
-"Определи на кого ще продаваш.",
-"Напиши конкретна оферта.",
-"Създай пример на услугата.",
-"Намери петима потенциални клиенти.",
-"Изпрати персонализирани предложения.",
-"Оцени обратната връзка."
-]
-},
-en:{
-subtitle:"Discover income opportunities hidden in your skills.",
-heading:"Find your opportunity",
-skill:"Your strongest skill",
-time:"Available time per week",
-country:"Your country",
-goal:"Extra monthly income goal",
-start:"✨ Discover opportunities",
-results:"Your top 3 opportunities",
-plan:"Your 7-day action plan",
-error:"Please enter your country.",
-fit:"Skill fit",
-note:"Scores are illustrative fit ratings, not success probabilities. This is a rule-based prototype, not a live AI system. Income is not guaranteed.",
-days:[
-"Choose one opportunity.",
-"Define your target customers.",
-"Write a specific offer.",
-"Create a work sample.",
-"Find five potential customers.",
-"Send personalized proposals.",
-"Review feedback."
-]
-}
-};
-
-const catalog={
-writing:{
-bg:["Писане на рекламни текстове","Редактиране на профили","Имейл бюлетини"],
-en:["Copywriting","Profile editing","Email newsletters"]
-},
-design:{
-bg:["Шаблони за публикации","Дигитални покани","Презентации"],
-en:["Social media templates","Digital invitations","Presentations"]
-},
-tech:{
-bg:["Тестване на сайтове","Автоматизация","Техническа помощ"],
-en:["Website testing","Automation setup","Tech support"]
-},
-social:{
-bg:["Календар за съдържание","Управление на профили","Кратки видеосценарии"],
-en:["Content calendars","Social media management","Short video scripts"]
-},
-teaching:{
-bg:["Онлайн уроци","Учебни планове","Кратки обучения"],
-en:["Online tutoring","Study plans","Mini workshops"]
-}
-};
-
-function el(id){
-return document.getElementById(id);
-}
-
-function setLang(value){
-lang=value;
-const t=text[lang];
-el("subtitle").textContent=t.subtitle;
-el("heading").textContent=t.heading;
-el("skillLabel").textContent=t.skill;
-el("timeLabel").textContent=t.time;
-el("countryLabel").textContent=t.country;
-el("goalLabel").textContent=t.goal;
-el("start").textContent=t.start;
-el("resultTitle").textContent=t.results;
-el("planTitle").textContent=t.plan;
-el("disclaimer").textContent=t.note;
-document.documentElement.lang=lang;
-if(!el("results").classList.contains("hidden")){
-generate();
-}
-}
-
-function generate(){
-const country=el("country").value.trim();
-if(!country){
-alert(text[lang].error);
-return;
-}
-
-const skill=el("skill").value;
-const hours=Number(el("time").value);
-const names=catalog[skill][lang];
-const scores=[
-Math.min(95,76+(hours>=6?8:0)),
-Math.min(95,70+(hours>=12?12:0)),
-Math.min(95,65+(hours>=6?7:0))
-];
-
-el("ideas").replaceChildren();
-
-names.forEach((name,i)=>{
-const card=document.createElement("div");
-card.className="card";
-
-const title=document.createElement("h3");
-title.textContent=(i+1)+". "+name;
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bg">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hidden Opportunity AI 2.0</title>
-<style>
-*{box-sizing:border-box}
-body{
-margin:0;padding:22px;
-font-family:Arial,sans-serif;
-color:white;
-background:linear-gradient(145deg,#080b20,#28114e);
-min-height:100vh
-}
-main{max-width:650px;margin:auto}
-h1{
-font-size:clamp(35px,8vw,55px);
-background:linear-gradient(90deg,#b58aff,#52dfff);
-background-clip:text;
--webkit-background-clip:text;
-color:transparent
-}
-.card{
-background:#191936;
-padding:22px;
-border:1px solid #534a83;
-border-radius:18px;
-margin:18px 0
-}
-label{display:block;margin-top:17px}
-select,input,button{
-width:100%;padding:14px;
-border-radius:10px;font-size:16px;
-margin-top:9px
-}
-select,input{
-background:#fff;color:#17142c;
-border:0
-}
-button{
-border:0;cursor:pointer;
-font-weight:bold;
-background:linear-gradient(90deg,#a66aff,#52dfff);
-color:#101025
-}
-.lang{display:flex;gap:10px}
-.lang button{width:50%}
-.score{color:#62e7ef;font-size:27px;font-weight:bold}
-small,p{line-height:1.6;color:#d4d0e9}
-.hidden{display:none}
-</style>
-</head>
-<body>
-<main>
-<div class="lang">
-<button onclick="setLang('bg')">🇧🇬 BG</button>
-<button onclick="setLang('en')">🇬🇧 EN</button>
-</div>
-
-<h1>Hidden Opportunity AI</h1>
-<p id="subtitle"></p>
-
-<div class="card">
-<h2 id="heading"></h2>
-
-<label id="skillLabel"></label>
-<select id="skill">
-<option value="writing">Writing / Писане</option>
-<option value="design">Design / Дизайн</option>
-<option value="tech">Technology / Технологии</option>
-<option value="social">Social media / Социални мрежи</option>
-<option value="teaching">Teaching / Преподаване</option>
-</select>
-
-<label id="timeLabel"></label>
-<select id="time">
-<option value="2">1–3 hours / часа</option>
-<option value="6">4–8 hours / часа</option>
-<option value="12">9+ hours / часа</option>
-</select>
-
-<label id="countryLabel"></label>
-<input id="country" maxlength="60">
-
-<label id="goalLabel"></label>
-<select id="goal">
-<option value="100">100 €</option>
-<option value="500">500 €</option>
-<option value="1000">1000 €+</option>
-</select>
-
-<button id="start" onclick="generate()"></button>
-</div>
-
-<section id="results" class="hidden">
-<h2 id="resultTitle"></h2>
-<div id="ideas"></div>
-<div class="card">
-<h2 id="planTitle"></h2>
-<ol id="plan"></ol>
-</div>
-</section>
-
-<small id="disclaimer"></small>
-</main>
-
-<script>
-let lang="bg";
-
-const text={
-bg:{
-subtitle:"Открий възможности за доходи, скрити в твоите умения.",
-heading:"Открий своята възможност",
-skill:"Най-силното ти умение",
-time:"Свободно време на седмица",
-country:"В коя държава живееш?",
-goal:"Желан допълнителен месечен доход",
-start:"✨ Открий възможностите",
-results:"Твоите 3 възможности",
-plan:"Твоят 7-дневен план",
-error:"Моля, въведи държава.",
-fit:"Съвместимост",
-note:"Оценките са ориентировъчни, не вероятност за успех. Това е прототип с предварително зададена логика, а не истински AI. Няма гарантирани доходи.",
-days:[
-"Избери една възможност.",
-"Определи на кого ще продаваш.",
-"Напиши конкретна оферта.",
-"Създай пример на услугата.",
-"Намери петима потенциални клиенти.",
-"Изпрати персонализирани предложения.",
-"Оцени обратната връзка."
-]
-},
-en:{
-subtitle:"Discover income opportunities hidden in your skills.",
-heading:"Find your opportunity",
-skill:"Your strongest skill",
-time:"Available time per week",
-country:"Your country",
-goal:"Extra monthly income goal",
-start:"✨ Discover opportunities",
-results:"Your top 3 opportunities",
-plan:"Your 7-day action plan",
-error:"Please enter your country.",
-fit:"Skill fit",
-note:"Scores are illustrative fit ratings, not success probabilities. This is a rule-based prototype, not a live AI system. Income is not guaranteed.",
-days:[
-"Choose one opportunity.",
-"Define your target customers.",
-"Write a specific offer.",
-"Create a work sample.",
-"Find five potential customers.",
-"Send personalized proposals.",
-"Review feedback."
-]
-}
-};
-
-const catalog={
-writing:{
-bg:["Писане на рекламни текстове","Редактиране на профили","Имейл бюлетини"],
-en:["Copywriting","Profile editing","Email newsletters"]
-},
-design:{
-bg:["Шаблони за публикации","Дигитални покани","Презентации"],
-en:["Social media templates","Digital invitations","Presentations"]
-},
-tech:{
-bg:["Тестване на сайтове","Автоматизация","Техническа помощ"],
-en:["Website testing","Automation setup","Tech support"]
-},
-social:{
-bg:["Календар за съдържание","Управление на профили","Кратки видеосценарии"],
-en:["Content calendars","Social media management","Short video scripts"]
-},
-teaching:{
-bg:["Онлайн уроци","Учебни планове","Кратки обучения"],
-en:["Online tutoring","Study plans","Mini workshops"]
-}
-};
-
-function el(id){
-return document.getElementById(id);
-}
-
-function setLang(value){
-lang=value;
-const t=text[lang];
-el("subtitle").textContent=t.subtitle;
-el("heading").textContent=t.heading;
-el("skillLabel").textContent=t.skill;
-el("timeLabel").textContent=t.time;
-el("countryLabel").textContent=t.country;
-el("goalLabel").textContent=t.goal;
-el("start").textContent=t.start;
-el("resultTitle").textContent=t.results;
-el("planTitle").textContent=t.plan;
-el("disclaimer").textContent=t.note;
-document.documentElement.lang=lang;
-if(!el("results").classList.contains("hidden")){
-generate();
-}
-}
-
-function generate(){
-const country=el("country").value.trim();
-if(!country){
-alert(text[lang].error);
-return;
-}
-
-const skill=el("skill").value;
-const hours=Number(el("time").value);
-const names=catalog[skill][lang];
-const scores=[
-Math.min(95,76+(hours>=6?8:0)),
-Math.min(95,70+(hours>=12?12:0)),
-Math.min(95,65+(hours>=6?7:0))
-];
-
-el("ideas").replaceChildren();
-
-names.forEach((name,i)=>{
-const card=document.createElement("div");
-card.className="card";
-
-const title=document.createElement("h3");
-title.textContent=(i+1)+". "+name;
-
-const score=document.createElement("div");
-score.className="score";
-score.textContent=scores[i]+"/100";
-
-const caption=document.createElement("small");
-caption.textContent=text[lang].
-
-const score=document.createElement("div");
-score.className="score";
-score.textContent=scores[i]+"/100";
-
-const caption=document.createElement("small");
-caption.textContent=text[lang].
- html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hidden Opportunity AI</title>
 <style>
 *{box-sizing:border-box}
 body{
+margin:0;padding:20px;
 font-family:Arial,sans-serif;
-background:linear-gradient(135deg,#090b22,#25104d);
 color:white;
-margin:0;
-padding:25px;
+background:linear-gradient(145deg,#090b24,#28134f);
+min-height:100vh
 }
-.container{max-width:600px;margin:auto}
+main{max-width:650px;margin:auto}
 h1{
-font-size:38px;
-background:linear-gradient(90deg,#b67cff,#39e0ff);
+font-size:clamp(36px,8vw,55px);
+line-height:1.15;
+background:linear-gradient(90deg,#bb8aff,#56dfff);
 -webkit-background-clip:text;
-color:transparent;
+background-clip:text;
+color:transparent
 }
 .card{
-background:#171735;
-padding:25px;
+background:#191936;
+padding:22px;
+border:1px solid #63558d;
 border-radius:18px;
-margin-top:25px;
+margin:20px 0
 }
+label{display:block;margin-top:18px}
 select,input,button{
-width:100%;
-padding:15px;
-margin-top:12px;
+width:100%;padding:14px;
+margin-top:10px;
 border-radius:10px;
-border:none;
-font-size:16px;
+font-size:16px
+}
+select,input{
+background:white;
+color:#17142c;
+border:0
 }
 button{
-background:linear-gradient(90deg,#a855f7,#22d3ee);
+border:0;
 font-weight:bold;
 cursor:pointer;
+background:linear-gradient(90deg,#a66aff,#52dfff);
+color:#101025
 }
-.result{
-background:#24214b;
-padding:15px;
-border-radius:12px;
-margin-top:12px;
+.languages{display:flex;gap:10px}
+.languages button{width:50%}
+.score{
+font-size:26px;
+font-weight:bold;
+color:#65e5ee
 }
+p,li{line-height:1.6}
+small{color:#c7c3df}
+.hidden{display:none}
 </style>
 </head>
 <body>
-<div class="container">
+
+<main>
+
+<div class="languages">
+<button type="button" onclick="setLang('bg')">🇧🇬 BG</button>
+<button type="button" onclick="setLang('en')">🇬🇧 EN</button>
+</div>
 
 <h1>Hidden Opportunity AI</h1>
-<p>Discover income opportunities hidden in your skills.</p>
+<p id="subtitle"></p>
 
 <div class="card">
-<h2>Find Your Opportunity</h2>
+<h2 id="heading"></h2>
 
-<label>Your strongest skill</label>
+<label id="skillLabel" for="skill"></label>
 <select id="skill">
-<option value="writing">Writing</option>
-<option value="design">Design</option>
-<option value="technology">Technology</option>
-<option value="social">Social Media</option>
-<option value="teaching">Teaching</option>
+<option value="writing">Writing / Писане</option>
+<option value="design">Design / Дизайн</option>
+<option value="tech">Technology / Технологии</option>
+<option value="social">Social Media / Социални мрежи</option>
+<option value="teaching">Teaching / Преподаване</option>
 </select>
 
-<label>Available time per week</label>
+<label id="timeLabel" for="time"></label>
 <select id="time">
-<option>1-3 hours</option>
-<option>4-8 hours</option>
-<option>9+ hours</option>
+<option value="2">1–3 hours / часа</option>
+<option value="6">4–8 hours / часа</option>
+<option value="12">9+ hours / часа</option>
 </select>
 
-<label>Your country</label>
-<input id="country" placeholder="Enter your country">
+<label id="countryLabel" for="country"></label>
+<input id="country" maxlength="60" placeholder="България / Bulgaria">
 
-<label>Monthly income goal</label>
+<label id="goalLabel" for="goal"></label>
 <select id="goal">
-<option>100 EUR</option>
-<option>500 EUR</option>
-<option>1000 EUR</option>
+<option value="100">100 €</option>
+<option value="500">500 €</option>
+<option value="1000">1000 €+</option>
 </select>
 
-<button onclick="generate()">Discover Opportunities</button>
+<button type="button" id="start" onclick="generate()">
+Открий възможностите
+</button>
 </div>
 
-<div id="results"></div>
+<section id="results" class="hidden">
+<h2 id="resultTitle"></h2>
+<div id="ideas"></div>
 
+<div class="card">
+<h2 id="planTitle"></h2>
+<ol id="plan"></ol>
 </div>
+</section>
+
+<small id="disclaimer"></small>
+
+</main>
 
 <script>
-function generate(){
-const skill=document.getElementById("skill").value;
-const country=document.getElementById("country").value;
-const results=document.getElementById("results");
+let lang="bg";
 
-const ideas={
-writing:["Copywriting","Blog Writing","Email Marketing"],
-design:["Logo Design","Social Media Templates","Digital Products"],
-technology:["Website Testing","Automation Setup","Tech Support"],
-social:["Content Creation","Social Media Management","Community Management"],
-teaching:["Online Tutoring","Digital Courses","Coaching"]
+const translations={
+bg:{
+subtitle:"Открий възможности за доходи чрез своите умения.",
+heading:"Открий своята възможност",
+skill:"Най-силното ти умение",
+time:"Свободно време на седмица",
+country:"В коя държава живееш?",
+goal:"Желан допълнителен доход",
+start:"✨ Открий възможностите",
+results:"Твоите 3 възможности",
+plan:"Твоят 7-дневен план",
+error:"Моля, въведи държава.",
+fit:"Ориентировъчна съвместимост",
+note:"Това е прототип с предварително зададена логика, а не истински AI. Оценките не са вероятности за успех. Няма гарантирани доходи.",
+days:[
+"Избери една възможност.",
+"Определи целевите клиенти.",
+"Напиши конкретна оферта.",
+"Създай пример на услугата.",
+"Намери петима потенциални клиенти.",
+"Изпрати персонализирани предложения.",
+"Оцени обратната връзка."
+]
+},
+en:{
+subtitle:"Discover income opportunities through your skills.",
+heading:"Find your opportunity",
+skill:"Your strongest skill",
+time:"Available time per week",
+country:"Your country",
+goal:"Extra monthly income goal",
+start:"✨ Discover opportunities",
+results:"Your top 3 opportunities",
+plan:"Your 7-day action plan",
+error:"Please enter your country.",
+fit:"Illustrative skill fit",
+note:"This is a rule-based prototype, not a live AI system. Scores are not success probabilities. Income is not guaranteed.",
+days:[
+"Choose one opportunity.",
+"Define your target customers.",
+"Write a specific offer.",
+"Create a work sample.",
+"Find five potential customers.",
+"Send personalized proposals.",
+"Review feedback."
+]
+}
 };
 
-results.innerHTML="<div class='card'><h2>Your Opportunities</h2></div>";
+const opportunities={
+writing:{
+bg:["Рекламни текстове","Редактиране на профили","Имейл бюлетини"],
+en:["Copywriting","Profile editing","Email newsletters"]
+},
+design:{
+bg:["Шаблони за публикации","Дигитални покани","Презентации"],
+en:["Social media templates","Digital invitations","Presentations"]
+},
+tech:{
+bg:["Тестване на сайтове","Автоматизация","Техническа помощ"],
+en:["Website testing","Automation setup","Tech support"]
+},
+social:{
+bg:["Календар за съдържание","Управление на профили","Кратки видеосценарии"],
+en:["Content calendars","Social media management","Short video scripts"]
+},
+teaching:{
+bg:["Онлайн уроци","Учебни планове","Кратки обучения"],
+en:["Online tutoring","Study plans","Mini workshops"]
+}
+};
 
-ideas[skill].forEach((idea,index)=>{
-const box=document.createElement("div");
-box.className="result";
-box.textContent=(index+1)+". "+idea;
-results.appendChild(box);
+function get(id){
+return document.getElementById(id);
+}
+
+function setLang(value){
+lang=value;
+const t=translations[lang];
+
+get("subtitle").textContent=t.subtitle;
+get("heading").textContent=t.heading;
+get("skillLabel").textContent=t.skill;
+get("timeLabel").textContent=t.time;
+get("countryLabel").textContent=t.country;
+get("goalLabel").textContent=t.goal;
+get("start").textContent=t.start;
+get("resultTitle").textContent=t.results;
+get("planTitle").textContent=t.plan;
+get("disclaimer").textContent=t.note;
+
+document.documentElement.lang=lang;
+
+if(!get("results").classList.contains("hidden")){
+generate();
+}
+}
+
+function generate(){
+const country=get("country").value.trim();
+
+if(!country){
+alert(translations[lang].error);
+return;
+}
+
+const skill=get("skill").value;
+const hours=Number(get("time").value);
+const names=opportunities[skill][lang];
+
+const scores=[
+Math.min(95,76+(hours>=6?8:0)),
+Math.min(95,70+(hours>=12?12:0)),
+Math.min(95,65+(hours>=6?7:0))
+];
+
+const container=get("ideas");
+container.replaceChildren();
+
+names.forEach(function(name,index){
+const card=document.createElement("div");
+card.className="card";
+
+const title=document.createElement("h3");
+title.textContent=(index+1)+". "+name;
+
+const score=document.createElement("div");
+score.className="score";
+score.textContent=scores[index]+"/100";
+
+const caption=document.createElement("small");
+caption.textContent=translations[lang].fit;
+
+card.append(title,score,caption);
+container.appendChild(card);
 });
 
-const plan=document.createElement("div");
-plan.className="card";
-plan.innerHTML="<h2>Your 7-Day Plan</h2><p>Day 1: Choose one opportunity.</p><p>Day 2: Research potential customers.</p><p>Day 3: Create your first offer.</p><p>Day 4: Prepare a sample.</p><p>Day 5: Contact potential clients.</p><p>Day 6: Improve your offer.</p><p>Day 7: Review your results.</p>";
-results.appendChild(plan);
+const plan=get("plan");
+plan.replaceChildren();
+
+translations[lang].days.forEach(function(day){
+const item=document.createElement("li");
+item.textContent=day;
+plan.appendChild(item);
+});
+
+get("results").classList.remove("hidden");
+get("results").scrollIntoView({behavior:"smooth"});
 }
+
+setLang("bg");
 </script>
 
 </body>
