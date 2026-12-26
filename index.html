@@ -116,6 +116,153 @@ small{color:#c7c3df}
 </div>
 </section>
 
+<section class="card" id="premiumDemo">
+
+<button type="button" id="premiumButton">
+✨ Виж примерен Premium доклад
+</button>
+
+<div id="premiumReport" class="hidden">
+
+<h2 id="premiumTitle">
+💎 Примерен Premium доклад
+</h2>
+
+<p id="premiumProfile"></p>
+
+<h3 id="premiumBest"></h3>
+<p id="premiumWhy"></p>
+
+<h3 id="premiumClientsTitle"></h3>
+<p id="premiumClients"></p>
+
+<h3 id="premiumOfferTitle"></h3>
+<p id="premiumOffer"></p>
+
+<h3 id="premiumPlanTitle"></h3>
+<ol id="premiumPlan"></ol>
+
+<h3 id="premiumMessageTitle"></h3>
+<p id="premiumMessage"></p>
+
+<small id="premiumNote"></small>
+
+</div>
+</section>
+
+<script>
+(function(){
+
+const button=document.getElementById("premiumButton");
+const report=document.getElementById("premiumReport");
+
+const demo={
+bg:{
+button:"✨ Виж примерен Premium доклад",
+close:"✕ Скрий примерния доклад",
+title:"💎 Примерен Premium доклад",
+profile:"Профил: България • Дизайн • Начинаещ • 4–8 часа седмично • Само телефон • Цел: 500 €/месец",
+best:"🏆 Препоръчана възможност",
+why:"Създаване на публикации за малки бизнеси. Услугата може да започне с телефон и два примерни дизайна.",
+clientsTitle:"🎯 Потенциални клиенти",
+clients:"Кафенета, салони за красота, малки магазини и козметични студиа.",
+offerTitle:"💰 Примерна оферта",
+offer:"5 публикации за социални мрежи за тестова цена 25 €. При 20 продажби оборотът би бил 500 €, преди разходи.",
+planTitle:"📅 Седемдневен план",
+days:[
+"Избери категория малки бизнеси.",
+"Разгледай техните публикации.",
+"Създай два примерни дизайна.",
+"Подготви кратко портфолио.",
+"Намери пет потенциални клиенти.",
+"Изпрати индивидуални предложения.",
+"Прегледай отговорите и подобри офертата."
+],
+messageTitle:"✉️ Примерно съобщение",
+message:"Здравейте! Създавам дизайни за публикации в социалните мрежи за малки бизнеси. Бихте ли искали да ви покажа два примерни дизайна?",
+note:"Демонстрационен доклад с примерни данни. Не представлява индивидуална финансова прогноза."
+},
+en:{
+button:"✨ View sample Premium report",
+close:"✕ Hide sample report",
+title:"💎 Sample Premium report",
+profile:"Profile: Bulgaria • Design • Beginner • 4–8 hours/week • Phone only • Goal: €500/month",
+best:"🏆 Recommended opportunity",
+why:"Social media post design for small businesses. Start with a phone and two sample designs.",
+clientsTitle:"🎯 Potential customers",
+clients:"Cafes, beauty salons, small shops and cosmetic studios.",
+offerTitle:"💰 Example offer",
+offer:"5 social media posts at a test price of €25. At 20 sales, gross revenue would be €500 before expenses.",
+planTitle:"📅 Seven-day plan",
+days:[
+"Choose a small business niche.",
+"Review their social media posts.",
+"Create two sample designs.",
+"Prepare a short portfolio.",
+"Find five potential customers.",
+"Send personalized offers.",
+"Review responses and improve your offer."
+],
+messageTitle:"✉️ Example outreach message",
+message:"Hello! I create social media post designs for small businesses. Would you be interested in seeing two sample designs?",
+note:"Demonstration report using example data. Not an individual financial forecast."
+}
+};
+
+function updatePremium(){
+const language=
+document.documentElement.lang==="en"?"en":"bg";
+
+const t=demo[language];
+const open=!report.classList.contains("hidden");
+
+button.textContent=open?t.close:t.button;
+
+const fields={
+premiumTitle:t.title,
+premiumProfile:t.profile,
+premiumBest:t.best,
+premiumWhy:t.why,
+premiumClientsTitle:t.clientsTitle,
+premiumClients:t.clients,
+premiumOfferTitle:t.offerTitle,
+premiumOffer:t.offer,
+premiumPlanTitle:t.planTitle,
+premiumMessageTitle:t.messageTitle,
+premiumMessage:t.message,
+premiumNote:t.note
+};
+
+Object.keys(fields).forEach(function(id){
+document.getElementById(id).textContent=fields[id];
+});
+
+const list=document.getElementById("premiumPlan");
+list.replaceChildren();
+
+t.days.forEach(function(day){
+const item=document.createElement("li");
+item.textContent=day;
+list.appendChild(item);
+});
+}
+
+button.addEventListener("click",function(){
+report.classList.toggle("hidden");
+updatePremium();
+});
+
+document.querySelectorAll(".languages button")
+.forEach(function(languageButton){
+languageButton.addEventListener("click",function(){
+setTimeout(updatePremium,0);
+});
+});
+
+updatePremium();
+
+})();
+</script>
 <small id="disclaimer"></small>
 
 </main>
