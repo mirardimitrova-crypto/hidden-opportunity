@@ -3,21 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hidden Opportunity AI</title>
+<title>Hidden Opportunity AI 3.0</title>
 <style>
 *{box-sizing:border-box}
 body{
-margin:0;padding:20px;
+margin:0;
+padding:20px;
 font-family:Arial,sans-serif;
 color:white;
-background:linear-gradient(145deg,#090b24,#28134f);
+background:linear-gradient(145deg,#080b20,#28114e);
 min-height:100vh
 }
-main{max-width:650px;margin:auto}
+main{max-width:680px;margin:auto}
 h1{
-font-size:clamp(36px,8vw,55px);
+font-size:clamp(35px,8vw,55px);
 line-height:1.15;
-background:linear-gradient(90deg,#bb8aff,#56dfff);
+background:linear-gradient(90deg,#b58aff,#52dfff);
 -webkit-background-clip:text;
 background-clip:text;
 color:transparent
@@ -29,12 +30,17 @@ border:1px solid #63558d;
 border-radius:18px;
 margin:20px 0
 }
-label{display:block;margin-top:18px}
+label{
+display:block;
+margin-top:17px;
+font-weight:bold
+}
 select,input,button{
-width:100%;padding:14px;
-margin-top:10px;
+width:100%;
+padding:14px;
 border-radius:10px;
-font-size:16px
+font-size:16px;
+margin-top:10px
 }
 select,input{
 background:white;
@@ -43,15 +49,15 @@ border:0
 }
 button{
 border:0;
-font-weight:bold;
 cursor:pointer;
+font-weight:bold;
 background:linear-gradient(90deg,#a66aff,#52dfff);
 color:#101025
 }
 .languages{display:flex;gap:10px}
 .languages button{width:50%}
 .score{
-font-size:26px;
+font-size:27px;
 font-weight:bold;
 color:#65e5ee
 }
@@ -61,12 +67,11 @@ small{color:#c7c3df}
 </style>
 </head>
 <body>
-
 <main>
 
 <div class="languages">
-<button type="button" onclick="setLang('bg')">🇧🇬 BG</button>
-<button type="button" onclick="setLang('en')">🇬🇧 EN</button>
+<button id="bgBtn">🇧🇬 BG</button>
+<button id="enBtn">🇬🇧 EN</button>
 </div>
 
 <h1>Hidden Opportunity AI</h1>
@@ -75,7 +80,7 @@ small{color:#c7c3df}
 <div class="card">
 <h2 id="heading"></h2>
 
-<label id="skillLabel" for="skill"></label>
+<label id="skillLabel"></label>
 <select id="skill">
 <option value="writing">Writing / Писане</option>
 <option value="design">Design / Дизайн</option>
@@ -84,26 +89,46 @@ small{color:#c7c3df}
 <option value="teaching">Teaching / Преподаване</option>
 </select>
 
-<label id="timeLabel" for="time"></label>
+<label id="timeLabel"></label>
 <select id="time">
 <option value="2">1–3 hours / часа</option>
 <option value="6">4–8 hours / часа</option>
 <option value="12">9+ hours / часа</option>
 </select>
 
-<label id="countryLabel" for="country"></label>
-<input id="country" maxlength="60" placeholder="България / Bulgaria">
+<label id="countryLabel"></label>
+<input id="country" maxlength="60"
+placeholder="България / Bulgaria">
 
-<label id="goalLabel" for="goal"></label>
+<label id="goalLabel"></label>
 <select id="goal">
 <option value="100">100 €</option>
 <option value="500">500 €</option>
 <option value="1000">1000 €+</option>
 </select>
 
-<button type="button" id="start" onclick="generate()">
-Открий възможностите
-</button>
+<label id="resourceLabel"></label>
+<select id="resources">
+<option value="phone">Phone / Телефон</option>
+<option value="computer">Computer / Компютър</option>
+<option value="local">Transport / Транспорт</option>
+</select>
+
+<label id="experienceLabel"></label>
+<select id="experience">
+<option value="beginner">Beginner / Начинаещ</option>
+<option value="some">Some experience / Известен опит</option>
+<option value="advanced">Advanced / Напреднал</option>
+</select>
+
+<label id="workLabel"></label>
+<select id="work">
+<option value="online">Online / Онлайн</option>
+<option value="people">In person / На живо</option>
+<option value="either">Either / Без значение</option>
+</select>
+
+<button id="startBtn"></button>
 </div>
 
 <section id="results" class="hidden">
@@ -111,166 +136,32 @@ small{color:#c7c3df}
 <div id="ideas"></div>
 
 <div class="card">
-<h2 id="planTitle"></h2>
+<h2 id="reportTitle"></h2>
+<p id="profile"></p>
+<h3 id="bestTitle"></h3>
+<p id="bestIdea"></p>
+<h3 id="clientsTitle"></h3>
+<p id="clients"></p>
+<h3 id="offerTitle"></h3>
+<p id="offer"></p>
+<h3 id="messageTitle"></h3>
+<p id="message"></p>
+<h3 id="planTitle"></h3>
 <ol id="plan"></ol>
+<button id="downloadBtn"></button>
 </div>
 </section>
 
-<section class="card" id="premiumDemo">
-
-<button type="button" id="premiumButton">
-✨ Виж примерен Premium доклад
-</button>
-
-<div id="premiumReport" class="hidden">
-
-<h2 id="premiumTitle">
-💎 Примерен Premium доклад
-</h2>
-
-<p id="premiumProfile"></p>
-
-<h3 id="premiumBest"></h3>
-<p id="premiumWhy"></p>
-
-<h3 id="premiumClientsTitle"></h3>
-<p id="premiumClients"></p>
-
-<h3 id="premiumOfferTitle"></h3>
-<p id="premiumOffer"></p>
-
-<h3 id="premiumPlanTitle"></h3>
-<ol id="premiumPlan"></ol>
-
-<h3 id="premiumMessageTitle"></h3>
-<p id="premiumMessage"></p>
-
-<small id="premiumNote"></small>
-
-</div>
-</section>
-
-<script>
-(function(){
-
-const button=document.getElementById("premiumButton");
-const report=document.getElementById("premiumReport");
-
-const demo={
-bg:{
-button:"✨ Виж примерен Premium доклад",
-close:"✕ Скрий примерния доклад",
-title:"💎 Примерен Premium доклад",
-profile:"Профил: България • Дизайн • Начинаещ • 4–8 часа седмично • Само телефон • Цел: 500 €/месец",
-best:"🏆 Препоръчана възможност",
-why:"Създаване на публикации за малки бизнеси. Услугата може да започне с телефон и два примерни дизайна.",
-clientsTitle:"🎯 Потенциални клиенти",
-clients:"Кафенета, салони за красота, малки магазини и козметични студиа.",
-offerTitle:"💰 Примерна оферта",
-offer:"5 публикации за социални мрежи за тестова цена 25 €. При 20 продажби оборотът би бил 500 €, преди разходи.",
-planTitle:"📅 Седемдневен план",
-days:[
-"Избери категория малки бизнеси.",
-"Разгледай техните публикации.",
-"Създай два примерни дизайна.",
-"Подготви кратко портфолио.",
-"Намери пет потенциални клиенти.",
-"Изпрати индивидуални предложения.",
-"Прегледай отговорите и подобри офертата."
-],
-messageTitle:"✉️ Примерно съобщение",
-message:"Здравейте! Създавам дизайни за публикации в социалните мрежи за малки бизнеси. Бихте ли искали да ви покажа два примерни дизайна?",
-note:"Демонстрационен доклад с примерни данни. Не представлява индивидуална финансова прогноза."
-},
-en:{
-button:"✨ View sample Premium report",
-close:"✕ Hide sample report",
-title:"💎 Sample Premium report",
-profile:"Profile: Bulgaria • Design • Beginner • 4–8 hours/week • Phone only • Goal: €500/month",
-best:"🏆 Recommended opportunity",
-why:"Social media post design for small businesses. Start with a phone and two sample designs.",
-clientsTitle:"🎯 Potential customers",
-clients:"Cafes, beauty salons, small shops and cosmetic studios.",
-offerTitle:"💰 Example offer",
-offer:"5 social media posts at a test price of €25. At 20 sales, gross revenue would be €500 before expenses.",
-planTitle:"📅 Seven-day plan",
-days:[
-"Choose a small business niche.",
-"Review their social media posts.",
-"Create two sample designs.",
-"Prepare a short portfolio.",
-"Find five potential customers.",
-"Send personalized offers.",
-"Review responses and improve your offer."
-],
-messageTitle:"✉️ Example outreach message",
-message:"Hello! I create social media post designs for small businesses. Would you be interested in seeing two sample designs?",
-note:"Demonstration report using example data. Not an individual financial forecast."
-}
-};
-
-function updatePremium(){
-const language=
-document.documentElement.lang==="en"?"en":"bg";
-
-const t=demo[language];
-const open=!report.classList.contains("hidden");
-
-button.textContent=open?t.close:t.button;
-
-const fields={
-premiumTitle:t.title,
-premiumProfile:t.profile,
-premiumBest:t.best,
-premiumWhy:t.why,
-premiumClientsTitle:t.clientsTitle,
-premiumClients:t.clients,
-premiumOfferTitle:t.offerTitle,
-premiumOffer:t.offer,
-premiumPlanTitle:t.planTitle,
-premiumMessageTitle:t.messageTitle,
-premiumMessage:t.message,
-premiumNote:t.note
-};
-
-Object.keys(fields).forEach(function(id){
-document.getElementById(id).textContent=fields[id];
-});
-
-const list=document.getElementById("premiumPlan");
-list.replaceChildren();
-
-t.days.forEach(function(day){
-const item=document.createElement("li");
-item.textContent=day;
-list.appendChild(item);
-});
-}
-
-button.addEventListener("click",function(){
-report.classList.toggle("hidden");
-updatePremium();
-});
-
-document.querySelectorAll(".languages button")
-.forEach(function(languageButton){
-languageButton.addEventListener("click",function(){
-setTimeout(updatePremium,0);
-});
-});
-
-updatePremium();
-
-})();
-</script>
 <small id="disclaimer"></small>
 
 </main>
 
 <script>
+const $=id=>document.getElementById(id);
 let lang="bg";
+let reportText="";
 
-const translations={
+const t={
 bg:{
 subtitle:"Открий възможности за доходи чрез своите умения.",
 heading:"Открий своята възможност",
@@ -278,19 +169,28 @@ skill:"Най-силното ти умение",
 time:"Свободно време на седмица",
 country:"В коя държава живееш?",
 goal:"Желан допълнителен доход",
+resource:"Налични ресурси",
+experience:"Ниво на опит",
+work:"Предпочитан начин на работа",
 start:"✨ Открий възможностите",
 results:"Твоите 3 възможности",
-plan:"Твоят 7-дневен план",
+report:"💎 Твоят персонализиран доклад",
+best:"🏆 Препоръчана възможност",
+clients:"🎯 Потенциални клиенти",
+offer:"💰 Примерна оферта",
+message:"✉️ Съобщение до клиент",
+plan:"📅 Седемдневен план",
+download:"📄 Изтегли моя доклад",
 error:"Моля, въведи държава.",
 fit:"Ориентировъчна съвместимост",
-note:"Това е прототип с предварително зададена логика, а не истински AI. Оценките не са вероятности за успех. Няма гарантирани доходи.",
+note:"Това е прототип с предварително зададена логика, не истински AI. Оценките не са вероятности за успех. Няма гарантирани доходи.",
 days:[
-"Избери една възможност.",
-"Определи целевите клиенти.",
-"Напиши конкретна оферта.",
-"Създай пример на услугата.",
+"Избери конкретна група клиенти.",
+"Проучи какви услуги използват.",
+"Подготви една ясна оферта.",
+"Създай пример на работата си.",
 "Намери петима потенциални клиенти.",
-"Изпрати персонализирани предложения.",
+"Изпрати индивидуални предложения.",
 "Оцени обратната връзка."
 ]
 },
@@ -301,127 +201,232 @@ skill:"Your strongest skill",
 time:"Available time per week",
 country:"Your country",
 goal:"Extra monthly income goal",
+resource:"Available resources",
+experience:"Experience level",
+work:"Preferred way of working",
 start:"✨ Discover opportunities",
 results:"Your top 3 opportunities",
-plan:"Your 7-day action plan",
+report:"💎 Your personalized report",
+best:"🏆 Recommended opportunity",
+clients:"🎯 Potential customers",
+offer:"💰 Example offer",
+message:"✉️ Client outreach message",
+plan:"📅 Seven-day action plan",
+download:"📄 Download my report",
 error:"Please enter your country.",
-fit:"Illustrative skill fit",
+fit:"Illustrative compatibility",
 note:"This is a rule-based prototype, not a live AI system. Scores are not success probabilities. Income is not guaranteed.",
 days:[
-"Choose one opportunity.",
-"Define your target customers.",
-"Write a specific offer.",
-"Create a work sample.",
+"Choose a specific customer group.",
+"Research the services they use.",
+"Prepare one clear offer.",
+"Create a sample of your work.",
 "Find five potential customers.",
 "Send personalized proposals.",
-"Review feedback."
+"Review the feedback."
 ]
 }
 };
 
-const opportunities={
+const data={
 writing:{
 bg:["Рекламни текстове","Редактиране на профили","Имейл бюлетини"],
-en:["Copywriting","Profile editing","Email newsletters"]
+en:["Copywriting","Profile editing","Email newsletters"],
+clients:{
+bg:"Малки бизнеси, фрийлансъри и онлайн магазини.",
+en:"Small businesses, freelancers and online shops."
+}
 },
 design:{
-bg:["Шаблони за публикации","Дигитални покани","Презентации"],
-en:["Social media templates","Digital invitations","Presentations"]
+bg:["Дизайн на публикации","Дигитални покани","Презентации"],
+en:["Social media design","Digital invitations","Presentations"],
+clients:{
+bg:"Кафенета, салони и малки магазини.",
+en:"Cafes, salons and small shops."
+}
 },
 tech:{
-bg:["Тестване на сайтове","Автоматизация","Техническа помощ"],
-en:["Website testing","Automation setup","Tech support"]
+bg:["Тестване на сайтове","Таблици и данни","Автоматизация"],
+en:["Website testing","Spreadsheet services","Automation"],
+clients:{
+bg:"Малки фирми и самостоятелни предприемачи.",
+en:"Small companies and solo entrepreneurs."
+}
 },
 social:{
-bg:["Календар за съдържание","Управление на профили","Кратки видеосценарии"],
-en:["Content calendars","Social media management","Short video scripts"]
+bg:["Календар за съдържание","Управление на профили","Видеосценарии"],
+en:["Content calendars","Profile management","Video scripts"],
+clients:{
+bg:"Създатели на съдържание и местни бизнеси.",
+en:"Content creators and local businesses."
+}
 },
 teaching:{
 bg:["Онлайн уроци","Учебни планове","Кратки обучения"],
-en:["Online tutoring","Study plans","Mini workshops"]
+en:["Online tutoring","Study plans","Mini workshops"],
+clients:{
+bg:"Ученици, начинаещи и хора, които искат да учат.",
+en:"Students, beginners and lifelong learners."
+}
 }
 };
 
-function get(id){
-return document.getElementById(id);
-}
-
 function setLang(value){
 lang=value;
-const t=translations[lang];
-
-get("subtitle").textContent=t.subtitle;
-get("heading").textContent=t.heading;
-get("skillLabel").textContent=t.skill;
-get("timeLabel").textContent=t.time;
-get("countryLabel").textContent=t.country;
-get("goalLabel").textContent=t.goal;
-get("start").textContent=t.start;
-get("resultTitle").textContent=t.results;
-get("planTitle").textContent=t.plan;
-get("disclaimer").textContent=t.note;
-
 document.documentElement.lang=lang;
+const x=t[lang];
 
-if(!get("results").classList.contains("hidden")){
+const fields={
+subtitle:x.subtitle,
+heading:x.heading,
+skillLabel:x.skill,
+timeLabel:x.time,
+countryLabel:x.country,
+goalLabel:x.goal,
+resourceLabel:x.resource,
+experienceLabel:x.experience,
+workLabel:x.work,
+startBtn:x.start,
+resultTitle:x.results,
+reportTitle:x.report,
+bestTitle:x.best,
+clientsTitle:x.clients,
+offerTitle:x.offer,
+messageTitle:x.message,
+planTitle:x.plan,
+downloadBtn:x.download,
+disclaimer:x.note
+};
+
+Object.keys(fields).forEach(id=>{
+$(id).textContent=fields[id];
+});
+
+if(!$("results").classList.contains("hidden")){
 generate();
 }
 }
 
 function generate(){
-const country=get("country").value.trim();
+const country=$("country").value.trim();
 
 if(!country){
-alert(translations[lang].error);
+alert(t[lang].error);
 return;
 }
 
-const skill=get("skill").value;
-const hours=Number(get("time").value);
-const names=opportunities[skill][lang];
+const skill=$("skill").value;
+const hours=Number($("time").value);
+const goal=Number($("goal").value);
+const resources=$("resources").value;
+const experience=$("experience").value;
+const work=$("work").value;
+
+const names=data[skill][lang];
+
+let base=65;
+if(hours>=6)base+=7;
+if(hours>=12)base+=5;
+if(resources==="computer")base+=5;
+if(experience==="some")base+=5;
+if(experience==="advanced")base+=10;
+if(work==="either")base+=3;
 
 const scores=[
-Math.min(95,76+(hours>=6?8:0)),
-Math.min(95,70+(hours>=12?12:0)),
-Math.min(95,65+(hours>=6?7:0))
+Math.min(95,base+8),
+Math.min(95,base+2),
+Math.min(95,base-4)
 ];
 
-const container=get("ideas");
-container.replaceChildren();
+$("ideas").replaceChildren();
 
-names.forEach(function(name,index){
+names.forEach((name,i)=>{
 const card=document.createElement("div");
 card.className="card";
 
 const title=document.createElement("h3");
-title.textContent=(index+1)+". "+name;
+title.textContent=(i+1)+". "+name;
 
 const score=document.createElement("div");
 score.className="score";
-score.textContent=scores[index]+"/100";
+score.textContent=scores[i]+"/100";
 
 const caption=document.createElement("small");
-caption.textContent=translations[lang].fit;
+caption.textContent=t[lang].fit;
 
 card.append(title,score,caption);
-container.appendChild(card);
+$("ideas").appendChild(card);
 });
 
-const plan=get("plan");
-plan.replaceChildren();
+const best=names[0];
+const clients=data[skill].clients[lang];
 
-translations[lang].days.forEach(function(day){
-const item=document.createElement("li");
-item.textContent=day;
-plan.appendChild(item);
+const offer=lang==="bg"
+?"Предложи малък пакет от услугата „"+best+"“. Подготви пример и провери дали клиентите биха платили. Целта от "+goal+" € не е гарантирана."
+:"Offer a small fixed-scope package for "+best+". Prepare a sample and test willingness to pay. The €"+goal+" goal is not guaranteed.";
+
+const message=lang==="bg"
+?"Здравейте! Предлагам услуга: "+best+". Мога да ви покажа кратък пример. Бихте ли искали да го разгледате?"
+:"Hello! I offer "+best+". I can show you a short sample. Would you be interested in taking a look?";
+
+$("profile").textContent=
+country+" • "+hours+" h/week • "+goal+" €/month";
+
+$("bestIdea").textContent=best;
+$("clients").textContent=clients;
+$("offer").textContent=offer;
+$("message").textContent=message;
+
+$("plan").replaceChildren();
+
+t[lang].days.forEach(day=>{
+const li=document.createElement("li");
+li.textContent=day;
+$("plan").appendChild(li);
 });
 
-get("results").classList.remove("hidden");
-get("results").scrollIntoView({behavior:"smooth"});
+reportText=[
+"Hidden Opportunity AI",
+t[lang].report,
+$("profile").textContent,
+t[lang].best+": "+best,
+t[lang].clients+": "+clients,
+t[lang].offer+": "+offer,
+t[lang].message+": "+message,
+t[lang].plan,
+...t[lang].days.map((day,i)=>(i+1)+". "+day),
+t[lang].note
+].join("\n\n");
+
+$("results").classList.remove("hidden");
+$("results").scrollIntoView({behavior:"smooth"});
 }
+
+function downloadReport(){
+if(!reportText)return;
+
+const blob=new Blob([reportText],{
+type:"text/plain;charset=utf-8"
+});
+
+const url=URL.createObjectURL(blob);
+const link=document.createElement("a");
+
+link.href=url;
+link.download="hidden-opportunity-report.txt";
+document.body.appendChild(link);
+link.click();
+link.remove();
+
+setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+$("bgBtn").addEventListener("click",()=>setLang("bg"));
+$("enBtn").addEventListener("click",()=>setLang("en"));
+$("startBtn").addEventListener("click",generate);
+$("downloadBtn").addEventListener("click",downloadReport);
 
 setLang("bg");
 </script>
-
 </body>
 </html>
